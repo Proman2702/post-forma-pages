@@ -486,7 +486,7 @@ function renderAbout() {
         <section class="wrap page">
             <div class="page-head">
                 <h1>О выставке</h1>
-                <p>POST.FORMA — учебный проект РТУ МИРЭА о том, как представить цифровое искусство в интернете.</p>
+                <p>POST.FORMA — виртуальная выставка цифрового искусства. В коллекции соседствуют фотомонтаж, 3D-графика, коллаж, глитч-арт и генеративные работы.</p>
             </div>
             <div class="about-layout">
                 <div class="about-copy">
@@ -502,6 +502,10 @@ function renderAbout() {
                     <section>
                         <h2>Ваши работы</h2>
                         <p>Добавленное произведение и избранные работы сохраняются в этом браузере. Если открыть сайт на другом устройстве, там будет своя подборка.</p>
+                    </section>
+                    <section>
+                        <h2>Контакты</h2>
+                        <a class="text-link" href="https://vk.com/proman2702">vk.com/proman2702</a>
                     </section>
                 </div>
                 <figure class="about-image"><img src="assets/art/rooms.webp" width="1448" height="1086" alt="Холодный свет на ступенях пустой бетонной лестницы"></figure>
