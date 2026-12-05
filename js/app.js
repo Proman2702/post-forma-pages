@@ -1,26 +1,25 @@
+import { categories, demoAuthors, demoWorks, featuredIds, popularIds, curatorChoiceId } from "./catalog.js";
+import { favoritesKey, readFavoriteIds, saveFavoriteIds, readLocalWorks } from "./storage.js";
+import { renderEditor, closeEditor, localWorkActions, connectDeleteDialog } from "./editor.js";
+import { escapeHtml, artUrl, imageUrl } from "./markup.js";
+import { connectTheme } from "./theme.js";
+
 const main = document.querySelector("#content");
 const primaryNav = document.querySelector("#primary-nav");
-const menuToggle = document.querySelector(".menu-toggle");
+const menuToggle = document.querySelector(".site-header__menu-toggle");
 const galleryFilters = { search: "", category: "all", sort: "exhibition" };
 const russianNames = new Intl.Collator("ru", { sensitivity: "base" });
 const russianCount = new Intl.PluralRules("ru");
 const appStatus = document.querySelector("#app-status");
 let favoriteIds = readFavoriteIds();
 let uploadedWorks = [];
-let closeEditor;
 let statusTimer;
 
 function showStatus(message, visible = false) {
     clearTimeout(statusTimer);
-    appStatus.classList.toggle("sr-only", !visible);
+    appStatus.classList.toggle("u-sr-only", !visible);
     appStatus.textContent = message;
     if (visible) statusTimer = setTimeout(() => showStatus(""), 6000);
-}
-
-// Текст пользователя выводится как текст, даже когда карточка собрана из HTML.
-function escapeHtml(value) {
-    const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
-    return String(value ?? "").replace(/[&<>"']/g, (character) => entities[character]);
 }
 
 function getWorks() {
@@ -64,16 +63,20 @@ function forgetLocalWork(id) {
     uploadedWorks = uploadedWorks.filter((item) => item.id !== id);
 }
 
-function artUrl(work) {
-    return `#/art/${encodeURIComponent(work.id)}`;
+function onWorkDeleted(id) {
+    forgetLocalWork(id);
+    const next = readFavoriteIds();
+    next.delete(id);
+    favoriteIds = next;
+    try {
+        saveFavoriteIds(next);
+    } catch {
+        // Запись уже удалена из каталога, поэтому закладка на неё не отображается.
+    }
 }
 
 function authorUrl(author) {
     return `#/authors/${encodeURIComponent(author.id)}`;
-}
-
-function imageUrl(work) {
-    return work.local ? work.source : `assets/art/${work.id}.webp`;
 }
 
 function artImage(work, lazy = true) {
@@ -87,11 +90,11 @@ function artImage(work, lazy = true) {
 function favoriteButton(work, showText = false) {
     const saved = favoriteIds.has(work.id);
     return `
-        <button type="button" class="${showText ? "button button-outline favorite-detail" : "favorite-button"}"
+        <button type="button" class="${showText ? "button button--outline favorite favorite--detail" : "favorite"}"
             data-favorite="${escapeHtml(work.id)}" aria-pressed="${saved}"
             aria-label="Избранное: «${escapeHtml(work.title)}»">
-            <span class="bookmark-icon" aria-hidden="true"></span>
-            ${showText ? `<span class="favorite-label">${saved ? "В избранном" : "В избранное"}</span>` : ""}
+            <span class="favorite__icon" aria-hidden="true"></span>
+            ${showText ? `<span class="favorite__label">${saved ? "В избранном" : "В избранное"}</span>` : ""}
         </button>`;
 }
 
@@ -99,14 +102,14 @@ function artworkCard(work) {
     const author = authorFor(work);
     return `
         <article class="art-card">
-            <a class="art-card-link" href="${artUrl(work)}" aria-label="Открыть произведение «${escapeHtml(work.title)}»">
-                <span class="image-link card-image">${artImage(work)}</span>
+            <a class="art-card__link" href="${artUrl(work)}" aria-label="Открыть произведение «${escapeHtml(work.title)}»">
+                <span class="image-link art-card__image">${artImage(work)}</span>
                 <h3>${escapeHtml(work.title)}</h3>
             </a>
-            <div class="art-caption">
-                <div class="art-meta">
+            <div class="art-card__caption">
+                <div class="art-card__meta">
                     <a class="author-link" href="${authorUrl(author)}">${escapeHtml(author.name)}</a>
-                    <p class="art-context">
+                    <p class="art-card__context">
                         <span>${work.year}</span>
                         <a class="category-tag" href="#/gallery/${work.category}">${categories[work.category]}</a>
                     </p>
@@ -117,7 +120,7 @@ function artworkCard(work) {
 }
 
 function artworkGrid(works, heading = "") {
-    const title = heading ? `<h2 class="sr-only">${heading}</h2>` : "";
+    const title = heading ? `<h2 class="u-sr-only">${heading}</h2>` : "";
     return `${title}<div class="art-grid">${works.map(artworkCard).join("")}</div>`;
 }
 
@@ -137,13 +140,13 @@ function authorRow(author) {
     const source = cover.local ? imageUrl(cover) : `assets/thumbs/authors/${cover.id}.webp`;
     return `
         <article class="author-row">
-            <a href="${authorUrl(author)}" class="author-row-link">
-                <span class="image-link author-thumbnail">
+            <a href="${authorUrl(author)}" class="author-row__link">
+                <span class="image-link author-row__thumbnail">
                     <img src="${escapeHtml(source)}" width="136" height="102" alt="" loading="lazy">
                 </span>
-                <h3 class="author-name">${escapeHtml(author.name)}</h3>
-                <span class="author-medium">${escapeHtml(author.specialty)}</span>
-                <span class="author-count">${worksCount(works.length)}</span>
+                <h3 class="author-row__name">${escapeHtml(author.name)}</h3>
+                <span class="author-row__medium">${escapeHtml(author.specialty)}</span>
+                <span class="author-row__count">${worksCount(works.length)}</span>
             </a>
         </article>`;
 }
@@ -157,37 +160,37 @@ function renderHome() {
         .sort((first, second) => second.year - first.year);
     const latest = [...uploadedWorks].reverse().concat(recentDemo).slice(0, 4);
     main.innerHTML = `
-        <div class="wrap page home-page">
-            <section class="home-intro" aria-labelledby="home-title">
+        <div class="container page page--home home">
+            <section class="home__intro" aria-labelledby="home-title">
                 <div>
                     <h1 id="home-title">Цифровое искусство</h1>
                     <p>Виртуальная выставка работ от фотомонтажа до генеративной графики.</p>
                 </div>
-                <div class="intro-entry">
+                <div class="home__intro-entry">
                     <p>${worksCount(works.length)} <span aria-hidden="true">/</span> ${authorsCount(getAuthors().length)}</p>
-                    <a class="button button-accent" href="#/gallery">Открыть коллекцию</a>
+                    <a class="button button--accent" href="#/gallery">Открыть коллекцию</a>
                 </div>
             </section>
 
-            <section class="home-block home-featured" aria-labelledby="featured-title">
+            <section class="home__section home__section--featured" aria-labelledby="featured-title">
                 <div class="section-head"><h2 id="featured-title">Подборка выставки</h2></div>
-                <div class="art-grid featured-grid">${featured.map(artworkCard).join("")}</div>
+                <div class="art-grid art-grid--featured">${featured.map(artworkCard).join("")}</div>
             </section>
 
-            <section class="home-block" aria-labelledby="direction-title">
+            <section class="home__section" aria-labelledby="direction-title">
                 <div class="section-head"><h2 id="direction-title">Направления</h2></div>
                 <ul class="direction-grid">
                     ${Object.entries(categories).map(([key, name]) => `
                         <li>
                             <a href="#/gallery/${key}">
-                                <span class="direction-name">${name}</span>
-                                <span class="direction-count">${worksCount(works.filter((work) => work.category === key).length)}</span>
+                                <span class="direction-grid__name">${name}</span>
+                                <span class="direction-grid__count">${worksCount(works.filter((work) => work.category === key).length)}</span>
                             </a>
                         </li>`).join("")}
                 </ul>
             </section>
 
-            <section class="home-block home-authors" aria-labelledby="home-authors-title">
+            <section class="home__section home__section--authors" aria-labelledby="home-authors-title">
                 <div class="section-head">
                     <h2 id="home-authors-title">Авторы</h2>
                     <a class="text-link" href="#/authors">Все авторы</a>
@@ -197,18 +200,18 @@ function renderHome() {
                 </div>
             </section>
 
-            <section class="home-block" aria-labelledby="latest-title">
+            <section class="home__section" aria-labelledby="latest-title">
                 <div class="section-head"><h2 id="latest-title">Новые поступления</h2></div>
                 ${artworkGrid(latest)}
             </section>
 
-            <section class="home-block" aria-labelledby="curator-title">
+            <section class="home__section" aria-labelledby="curator-title">
                 <div class="section-head"><h2 id="curator-title">Кураторский выбор</h2></div>
                 <article class="curator-note">
-                    <a class="image-link curator-image" href="${artUrl(choice)}" aria-label="Открыть произведение «${escapeHtml(choice.title)}»">
+                    <a class="image-link curator-note__image" href="${artUrl(choice)}" aria-label="Открыть произведение «${escapeHtml(choice.title)}»">
                         ${artImage(choice)}
                     </a>
-                    <div class="curator-copy">
+                    <div class="curator-note__copy">
                         <h3>${escapeHtml(choice.title)}</h3>
                         <p>${escapeHtml(authorFor(choice).name)}, ${choice.year}</p>
                         <p>${escapeHtml(choice.description)}</p>
@@ -233,18 +236,18 @@ function categoryOptions() {
 
 function renderGallery() {
     main.innerHTML = `
-        <section class="wrap page collection-page">
-            <div class="page-head collection-head">
+        <section class="container page page--collection gallery">
+            <div class="page__head collection-head">
                 <h1>Коллекция</h1>
                 <p>Виртуальная выставка цифрового искусства.</p>
             </div>
-            <div class="gallery-controls">
-                <div class="field gallery-search">
+            <div class="gallery__controls">
+                <div class="field field--search">
                     <label for="gallery-search">Поиск</label>
                     <input type="search" id="gallery-search" maxlength="160" placeholder="Название или автор"
                         value="${escapeHtml(galleryFilters.search)}">
                 </div>
-                <div class="field gallery-direction">
+                <div class="field field--direction">
                     <label for="gallery-category">Направление</label>
                     <select id="gallery-category">${categoryOptions()}</select>
                 </div>
@@ -257,7 +260,7 @@ function renderGallery() {
                         <option value="title">По названию</option>
                     </select>
                 </div>
-                <div class="gallery-tools">
+                <div class="gallery__tools">
                     <p id="gallery-count" class="results-count" role="status"></p>
                     <a class="text-link" href="#/gallery/mine">Мои работы</a>
                 </div>
@@ -319,7 +322,7 @@ function updateGallery() {
     results.innerHTML = works.length ? artworkGrid(works, "Найденные произведения") : emptyState(
         "Работы не найдены",
         "Измените запрос или выберите другое направление.",
-        '<button type="button" class="button button-outline" id="reset-filters">Сбросить фильтры</button>'
+        '<button type="button" class="button button--outline" id="reset-filters">Сбросить фильтры</button>'
     );
     results.querySelector("#reset-filters")?.addEventListener("click", () => {
         galleryFilters.search = "";
@@ -334,8 +337,8 @@ function updateGallery() {
 
 function renderFavorites() {
     main.innerHTML = `
-        <section class="wrap page">
-            <div class="page-head">
+        <section class="container page">
+            <div class="page__head">
                 <h1>Избранное</h1>
                 <p>Работы, которые вы сохранили в этом браузере.</p>
             </div>
@@ -351,14 +354,14 @@ function updateFavorites() {
     results.innerHTML = works.length ? artworkGrid(works, "Сохранённые произведения") : emptyState(
         "Здесь пока нет работ",
         "Нажмите на закладку рядом с понравившимся произведением, чтобы сохранить его.",
-        '<a class="button button-accent" href="#/gallery">Открыть коллекцию</a>'
+        '<a class="button button--accent" href="#/gallery">Открыть коллекцию</a>'
     );
 }
 
 function refreshFavoriteButtons() {
     main.querySelectorAll("[data-favorite]").forEach((button) => {
         const saved = favoriteIds.has(button.dataset.favorite);
-        const label = button.querySelector(".favorite-label");
+        const label = button.querySelector(".favorite__label");
         button.setAttribute("aria-pressed", String(saved));
         if (label) label.textContent = saved ? "В избранном" : "В избранное";
     });
@@ -393,12 +396,12 @@ function toggleFavorite(button) {
 function renderAuthors() {
     const authors = [...getAuthors()].sort((first, second) => russianNames.compare(first.name, second.name));
     main.innerHTML = `
-        <section class="wrap page">
-            <div class="page-head page-head-split">
+        <section class="container page">
+            <div class="page__head page__head--split">
                 <h1>Авторы</h1>
                 <span class="results-count">${authorsCount(authors.length)}</span>
             </div>
-            <h2 class="sr-only">Список авторов</h2>
+            <h2 class="u-sr-only">Список авторов</h2>
             <div class="author-list">${authors.map(authorRow).join("")}</div>
         </section>`;
     return "Авторы";
@@ -406,19 +409,19 @@ function renderAuthors() {
 
 function renderMyWorks() {
     main.innerHTML = `
-        <section class="wrap page">
+        <section class="container page">
             <a class="back-link" href="#/gallery">К коллекции</a>
-            <div class="page-head page-head-split">
+            <div class="page__head page__head--split">
                 <div>
                     <h1>Мои работы</h1>
                     <p>Здесь собраны произведения, которые вы добавили в этом браузере.</p>
                 </div>
-                ${uploadedWorks.length ? '<a class="button button-accent" href="#/upload">Добавить работу</a>' : ""}
+                ${uploadedWorks.length ? '<a class="button button--accent" href="#/upload">Добавить работу</a>' : ""}
             </div>
             ${uploadedWorks.length ? artworkGrid([...uploadedWorks].reverse(), "Добавленные произведения") : emptyState(
                 "Ваш каталог пока пуст",
                 "Загрузите изображение и заполните карточку произведения.",
-                '<a class="button button-accent" href="#/upload">Добавить работу</a>'
+                '<a class="button button--accent" href="#/upload">Добавить работу</a>'
             )}
         </section>`;
     return "Мои работы";
@@ -429,14 +432,14 @@ function renderAuthor(id) {
     if (!author) return renderNotFound("Автор не найден");
     const works = getWorks().filter((work) => work.authorId === id);
     main.innerHTML = `
-        <section class="wrap page">
+        <section class="container page">
             <a class="back-link" href="#/authors">Все авторы</a>
-            <div class="page-head author-head">
+            <div class="page__head page__head--author">
                 <h1>${escapeHtml(author.name)}</h1>
-                <p class="author-specialty">${escapeHtml(author.specialty)}</p>
+                <p class="page__specialty">${escapeHtml(author.specialty)}</p>
                 <p>${escapeHtml(author.bio)}</p>
             </div>
-            <section class="detail-related" aria-labelledby="author-works">
+            <section class="artwork-related" aria-labelledby="author-works">
                 <div class="section-head">
                     <h2 id="author-works">Произведения</h2>
                     <span class="results-count">${worksCount(works.length)}</span>
@@ -453,43 +456,43 @@ function renderArtwork(id) {
     const author = authorFor(work);
     const related = getWorks().filter((item) => item.authorId === author.id && item.id !== id).slice(0, 3);
     main.innerHTML = `
-        <section class="wrap page">
+        <section class="container page">
             <a class="back-link" href="${work.local ? "#/gallery/mine" : "#/gallery"}">${work.local ? "К моим работам" : "К коллекции"}</a>
-            <div class="page-head artwork-head">
+            <div class="page__head page__head--artwork">
                 <h1>${escapeHtml(work.title)}</h1>
                 <p><a class="author-link" href="${authorUrl(author)}">${escapeHtml(author.name)}</a></p>
             </div>
-            <div class="detail-layout">
-                <figure class="detail-image">${artImage(work, false)}</figure>
+            <div class="artwork">
+                <figure class="artwork__image">${artImage(work, false)}</figure>
                 <div class="detail-info">
-                    <dl class="detail-data">
+                    <dl class="artwork__data">
                         <div><dt>Год</dt><dd>${work.year}</dd></div>
                         <div><dt>Направление</dt><dd>${categories[work.category]}</dd></div>
                     </dl>
-                    <p class="detail-description">${escapeHtml(work.description)}</p>
-                    <div class="detail-actions">${favoriteButton(work, true)}</div>
+                    <p class="artwork__description">${escapeHtml(work.description)}</p>
+                    <div class="artwork__actions">${favoriteButton(work, true)}</div>
                     ${work.local ? localWorkActions(work) : ""}
                 </div>
             </div>
             ${related.length ? `
-                <section class="detail-related" aria-labelledby="related-title">
+                <section class="artwork-related" aria-labelledby="related-title">
                     <div class="section-head"><h2 id="related-title">Другие работы автора</h2></div>
                     ${artworkGrid(related)}
                 </section>` : ""}
         </section>`;
-    if (work.local) connectDeleteDialog(work);
+    if (work.local) connectDeleteDialog(work, onWorkDeleted, showStatus);
     return work.title;
 }
 
 function renderAbout() {
     main.innerHTML = `
-        <section class="wrap page">
-            <div class="page-head">
+        <section class="container page">
+            <div class="page__head">
                 <h1>О выставке</h1>
                 <p>POST.FORMA — виртуальная выставка цифрового искусства. В коллекции соседствуют фотомонтаж, 3D-графика, коллаж, глитч-арт и генеративные работы.</p>
             </div>
-            <div class="about-layout">
-                <div class="about-copy">
+            <div class="about">
+                <div class="about__copy">
                     <section>
                         <h2>Тема выставки</h2>
                         <p>В выставке собраны работы, которые меняют знакомые объекты и пространства. Камень становится геометрической фигурой, помеха — частью композиции, а линии на экране напоминают карту несуществующей местности.</p>
@@ -508,7 +511,7 @@ function renderAbout() {
                         <a class="text-link" href="https://vk.com/proman2702">vk.com/proman2702</a>
                     </section>
                 </div>
-                <figure class="about-image"><img src="assets/art/rooms.webp" width="1448" height="1086" alt="Холодный свет на ступенях пустой бетонной лестницы"></figure>
+                <figure class="about__image"><img src="assets/art/rooms.webp" width="1448" height="1086" alt="Холодный свет на ступенях пустой бетонной лестницы"></figure>
             </div>
         </section>`;
     return "О выставке";
@@ -516,22 +519,21 @@ function renderAbout() {
 
 function renderNotFound(message = "Страница не найдена") {
     main.innerHTML = `
-        <section class="wrap page">
-            <div class="page-head"><h1>${message}</h1><p>Проверьте ссылку или вернитесь к каталогу выставки.</p></div>
-            <a class="button button-accent" href="#/gallery">Открыть коллекцию</a>
+        <section class="container page">
+            <div class="page__head"><h1>${message}</h1><p>Проверьте ссылку или вернитесь к каталогу выставки.</p></div>
+            <a class="button button--accent" href="#/gallery">Открыть коллекцию</a>
         </section>`;
     return message;
 }
 
 function setMenu(open) {
-    primaryNav.classList.toggle("is-open", open);
+    primaryNav.classList.toggle("site-header__nav--open", open);
     menuToggle.setAttribute("aria-expanded", String(open));
     menuToggle.textContent = open ? "Закрыть" : "Меню";
 }
 
 function renderRoute(moveFocus = false) {
-    closeEditor?.();
-    closeEditor = undefined;
+    closeEditor();
     const hash = location.hash.startsWith("#/") ? location.hash.slice(2) : "home";
     const [page, encodedId] = hash.split("/");
     let activePage = page;
@@ -550,10 +552,10 @@ function renderRoute(moveFocus = false) {
             case "authors": title = id ? renderAuthor(id) : renderAuthors(); break;
             case "art": title = renderArtwork(id); activePage = "gallery"; break;
             case "favorites": title = renderFavorites(); break;
-            case "upload": title = renderEditor(); break;
+            case "upload": title = renderEditor(main, null, cacheLocalWork, showStatus); break;
             case "edit": {
                 const work = uploadedWorks.find((item) => item.id === id);
-                title = work ? renderEditor(work) : renderNotFound("Работа для редактирования не найдена");
+                title = work ? renderEditor(main, work, cacheLocalWork, showStatus) : renderNotFound("Работа для редактирования не найдена");
                 break;
             }
             case "about": title = renderAbout(); break;
@@ -583,7 +585,7 @@ document.addEventListener("keydown", (event) => {
         menuToggle.focus();
     }
 });
-document.querySelector(".skip-link").addEventListener("click", (event) => {
+document.querySelector(".site-header__skip-link").addEventListener("click", (event) => {
     event.preventDefault();
     main.focus();
     main.scrollIntoView();
@@ -613,4 +615,5 @@ async function startExhibition() {
     renderRoute();
 }
 
+connectTheme();
 startExhibition();

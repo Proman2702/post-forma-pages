@@ -1,5 +1,5 @@
 // Демонстрационные данные отдельно от логики сайта.
-const categories = {
+export const categories = {
     photo: "Фотомонтаж",
     model: "3D-графика",
     generative: "Генеративное искусство",
@@ -7,7 +7,7 @@ const categories = {
     glitch: "Глитч-арт",
 };
 
-const demoAuthors = [
+export const demoAuthors = [
     { id: "mark", name: "Марк Северин", specialty: "Фотомонтаж и коллаж", cover: "shore",
         bio: "Марк собирает вымышленные ландшафты из знакомых материалов: камня, воды и тумана. В его работах природные фактуры соседствуют с предметами, масштаб которых трудно определить." },
     { id: "eva", name: "Ева Руднева", specialty: "Цифровой коллаж и графика", cover: "bloom",
@@ -22,7 +22,7 @@ const demoAuthors = [
         bio: "София создаёт графику с помощью расчётных полей, линий и повторов. В готовых листах она ищет формы, похожие на следы течений и природных процессов." },
 ];
 
-const demoWorks = [
+export const demoWorks = [
     { id: "shore", title: "Берег тишины", authorId: "mark", year: 2025, category: "photo",
         alt: "Каменное кольцо на чёрном берегу в тумане",
         description: "Каменное кольцо стоит на полосе вулканического песка. Масштаб объекта можно прочитать по прибою и линии горизонта. Туман скрывает дальнюю часть берега, оставляя в кадре только воду, камень и небо." },
@@ -92,6 +92,6 @@ const demoWorks = [
 ];
 
 // Эти работы открывают коллекцию в порядке экспозиции.
-const featuredIds = ["shore", "echo", "bloom"];
-const popularIds = ["mark", "eva", "nika"];
-const curatorChoiceId = "fault";
+export const featuredIds = ["shore", "echo", "bloom"];
+export const popularIds = ["mark", "eva", "nika"];
+export const curatorChoiceId = "fault";

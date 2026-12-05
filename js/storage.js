@@ -1,7 +1,7 @@
 // Избранное состоит из коротких идентификаторов, поэтому помещается в localStorage.
-const favoritesKey = "post-forma:favorites";
+export const favoritesKey = "post-forma:favorites";
 
-function readFavoriteIds() {
+export function readFavoriteIds() {
     try {
         const ids = JSON.parse(localStorage.getItem(favoritesKey) || "[]");
         return new Set(Array.isArray(ids) ? ids.filter((id) => typeof id === "string") : []);
@@ -10,7 +10,7 @@ function readFavoriteIds() {
     }
 }
 
-function saveFavoriteIds(ids) {
+export function saveFavoriteIds(ids) {
     localStorage.setItem(favoritesKey, JSON.stringify([...ids]));
 }
 
@@ -52,11 +52,11 @@ async function useWorkStore(mode, operation) {
     });
 }
 
-function readLocalWorks() {
+export function readLocalWorks() {
     return useWorkStore("readonly", (store) => store.getAll());
 }
 
-function saveLocalWork(work, editing) {
+export function saveLocalWork(work, editing) {
     if (!editing) return useWorkStore("readwrite", (store) => store.add(work));
     return useWorkStore("readwrite", (store, transaction) => {
         const existing = store.getKey(work.id);
@@ -69,6 +69,6 @@ function saveLocalWork(work, editing) {
     });
 }
 
-function deleteLocalWork(id) {
+export function deleteLocalWork(id) {
     return useWorkStore("readwrite", (store) => store.delete(id));
 }

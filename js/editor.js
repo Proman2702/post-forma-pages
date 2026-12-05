@@ -1,48 +1,59 @@
+import { categories } from "./catalog.js";
+import { saveLocalWork, deleteLocalWork } from "./storage.js";
+import { escapeHtml, artUrl, imageUrl } from "./markup.js";
+
 const maxImageSize = 12 * 1024 * 1024;
 const allowedImageTypes = ["image/jpeg", "image/png", "image/webp"];
 
-function renderEditor(work) {
+let releasePreview;
+
+export function closeEditor() {
+    releasePreview?.();
+    releasePreview = undefined;
+}
+
+export function renderEditor(main, work, onSaved, showStatus) {
     const editing = Boolean(work);
     const title = editing ? "Редактировать работу" : "Добавить работу";
     const maxYear = new Date().getFullYear();
     const cancelUrl = editing ? artUrl(work) : "#/gallery/mine";
     main.innerHTML = `
-        <section class="wrap page">
+        <section class="container page">
             <a class="back-link" href="${cancelUrl}">${editing ? "К работе" : "К моим работам"}</a>
-            <div class="page-head">
+            <div class="page__head">
                 <h1>${title}</h1>
                 <p>Работа сохранится в этом браузере. Все поля обязательны.</p>
             </div>
-            <form id="art-editor" class="editor-layout" novalidate>
-                <div class="editor-media">
+            <form id="art-editor" class="editor" novalidate>
+                <div class="editor__media">
                     <h2>Изображение</h2>
-                    <div class="file-control">
+                    <div class="editor__file-control">
                         <input type="file" id="work-image" accept="image/jpeg,image/png,image/webp" hidden>
-                        <button class="button button-outline" id="choose-image" type="button" aria-describedby="image-help image-error">
+                        <button class="button button--outline" id="choose-image" type="button" aria-describedby="image-help image-error">
                             ${editing ? "Заменить изображение" : "Выбрать изображение"}
                         </button>
-                        <span id="image-name" class="image-name" role="status">${editing ? "Сохранённое изображение" : "Файл не выбран"}</span>
+                        <span id="image-name" class="editor__image-name" role="status">${editing ? "Сохранённое изображение" : "Файл не выбран"}</span>
                     </div>
-                    <p class="field-help" id="image-help">JPG, PNG или WebP, до 12 МБ.</p>
-                    <p class="field-error" id="image-error" role="alert" hidden></p>
-                    <div class="upload-preview" id="upload-preview" ${editing ? "" : "hidden"}>
+                    <p class="field__help" id="image-help">JPG, PNG или WebP, до 12 МБ.</p>
+                    <p class="field__error" id="image-error" role="alert" hidden></p>
+                    <div class="editor__preview" id="upload-preview" ${editing ? "" : "hidden"}>
                         <img id="image-preview" alt="Предпросмотр изображения" ${editing ? `src="${escapeHtml(imageUrl(work))}"` : ""}>
                     </div>
                 </div>
-                <div class="editor-fields">
+                <div class="editor__fields">
                     <div class="field">
                         <label for="work-title">Название</label>
                         <input id="work-title" name="title" type="text" maxlength="100" required
                             value="${escapeHtml(work?.title)}" aria-describedby="title-error">
-                        <p class="field-error" id="title-error" hidden></p>
+                        <p class="field__error" id="title-error" hidden></p>
                     </div>
                     <div class="field">
                         <label for="work-author">Имя автора</label>
                         <input id="work-author" name="author" type="text" maxlength="80" required
                             value="${escapeHtml(work?.authorName)}" aria-describedby="author-error">
-                        <p class="field-error" id="author-error" hidden></p>
+                        <p class="field__error" id="author-error" hidden></p>
                     </div>
-                    <div class="editor-short-fields">
+                    <div class="editor__short-fields">
                         <div class="field">
                             <label for="work-category">Направление</label>
                             <select id="work-category" name="category" required aria-describedby="category-error">
@@ -51,31 +62,31 @@ function renderEditor(work) {
                                     `<option value="${key}" ${key === work?.category ? "selected" : ""}>${name}</option>`
                                 ).join("")}
                             </select>
-                            <p class="field-error" id="category-error" hidden></p>
+                            <p class="field__error" id="category-error" hidden></p>
                         </div>
                         <div class="field">
                             <label for="work-year">Год</label>
                             <input id="work-year" name="year" type="number" inputmode="numeric" min="1900" max="${maxYear}"
                                 step="1" required value="${work?.year ?? ""}" aria-describedby="year-error">
-                            <p class="field-error" id="year-error" hidden></p>
+                            <p class="field__error" id="year-error" hidden></p>
                         </div>
                     </div>
                     <div class="field">
                         <label for="work-description">Описание</label>
                         <textarea id="work-description" name="description" rows="5" maxlength="1500" required
                             aria-describedby="description-help description-error">${escapeHtml(work?.description)}</textarea>
-                        <p class="field-help" id="description-help">До 1500 символов.</p>
-                        <p class="field-error" id="description-error" hidden></p>
+                        <p class="field__help" id="description-help">До 1500 символов.</p>
+                        <p class="field__error" id="description-error" hidden></p>
                     </div>
                     <div class="form-actions">
-                        <button class="button button-accent" id="save-work" type="submit">${editing ? "Сохранить изменения" : "Сохранить работу"}</button>
-                        <a class="button button-outline" href="${cancelUrl}">Отмена</a>
+                        <button class="button button--accent" id="save-work" type="submit">${editing ? "Сохранить изменения" : "Сохранить работу"}</button>
+                        <a class="button button--outline" href="${cancelUrl}">Отмена</a>
                     </div>
-                    <p class="field-error" id="save-error" role="alert" hidden></p>
+                    <p class="field__error" id="save-error" role="alert" hidden></p>
                 </div>
             </form>
         </section>`;
-    connectEditor(work, maxYear);
+    connectEditor(work, maxYear, onSaved, showStatus);
     return title;
 }
 
@@ -86,7 +97,7 @@ function showFieldError(control, message, text) {
     else control.removeAttribute("aria-invalid");
 }
 
-function connectEditor(work, maxYear) {
+function connectEditor(work, maxYear, onSaved, showStatus) {
     const form = document.querySelector("#art-editor");
     const input = document.querySelector("#work-image");
     const choose = document.querySelector("#choose-image");
@@ -104,7 +115,7 @@ function connectEditor(work, maxYear) {
     let imageVersion = 0;
     let readingImage = false;
 
-    closeEditor = () => {
+    releasePreview = () => {
         imageVersion++;
         if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
@@ -195,7 +206,7 @@ function connectEditor(work, maxYear) {
         saveError.hidden = true;
         try {
             await saveLocalWork(record, Boolean(work));
-            cacheLocalWork(record);
+            onSaved(record);
             if (form.isConnected) location.hash = artUrl(record);
             showStatus(work ? "Изменения сохранены." : "Работа добавлена в галерею.", true);
         } catch {
@@ -208,24 +219,24 @@ function connectEditor(work, maxYear) {
     });
 }
 
-function localWorkActions(work) {
+export function localWorkActions(work) {
     return `
-        <div class="detail-actions owned-actions">
-            <a class="button button-outline" href="#/edit/${encodeURIComponent(work.id)}">Редактировать</a>
-            <button type="button" class="button button-outline button-danger" id="open-delete">Удалить</button>
+        <div class="artwork__actions artwork__actions--owned">
+            <a class="button button--outline" href="#/edit/${encodeURIComponent(work.id)}">Редактировать</a>
+            <button type="button" class="button button--outline button--danger" id="open-delete">Удалить</button>
         </div>
         <dialog class="delete-dialog" id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
             <h2 id="delete-title">Удалить работу?</h2>
             <p id="delete-description">«${escapeHtml(work.title)}» исчезнет из галереи и избранного в этом браузере.</p>
-            <p id="delete-error" class="field-error" role="alert" hidden></p>
+            <p id="delete-error" class="field__error" role="alert" hidden></p>
             <form method="dialog" class="form-actions">
-                <button class="button button-outline" id="cancel-delete" autofocus>Отмена</button>
-                <button class="button button-accent" id="confirm-delete" type="button">Удалить работу</button>
+                <button class="button button--outline" id="cancel-delete" autofocus>Отмена</button>
+                <button class="button button--accent" id="confirm-delete" type="button">Удалить работу</button>
             </form>
         </dialog>`;
 }
 
-function connectDeleteDialog(work) {
+export function connectDeleteDialog(work, onDeleted, showStatus) {
     const dialog = document.querySelector("#delete-dialog");
     const open = document.querySelector("#open-delete");
     const cancel = document.querySelector("#cancel-delete");
@@ -251,15 +262,7 @@ function connectDeleteDialog(work) {
             cancel.disabled = false;
             return;
         }
-        forgetLocalWork(work.id);
-        const next = readFavoriteIds();
-        next.delete(work.id);
-        favoriteIds = next;
-        try {
-            saveFavoriteIds(next);
-        } catch {
-            // Удалённое произведение не отображается, даже если список избранного недоступен.
-        }
+        onDeleted(work.id);
         dialog.close();
         if (dialog.isConnected) location.hash = "#/gallery/mine";
         showStatus("Работа удалена.", true);
