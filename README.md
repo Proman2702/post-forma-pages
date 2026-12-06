@@ -8,7 +8,8 @@
 
 ## Файлы
 
-- `index.html`, `gallery.html`, `authors.html`, `author.html`, `artwork.html`, `favorites.html`, `my-works.html`, `editor.html`, `about.html` — отдельные страницы. Например, `artwork.html?id=shore` открывает «Берег тишины».
+- `index.html`, `gallery.html`, `authors.html`, `author.html`, `artwork.html`, `favorites.html`, `my-works.html`, `editor.html`, `about.html` — страницы выставки.
+- Ссылка `artwork.html?id=shore` открывает работу «Берег тишины».
 - `js/catalog.js` содержит демонстрационные данные. `js/cards.js` строит карточки. `js/gallery.js` обрабатывает фильтры. `js/site.js` отвечает за меню, тему и кнопки избранного.
 - `js/editor.js` проверяет поля, `js/image.js` готовит копию изображения, `js/storage.js` читает и сохраняет локальные данные. `js/legacy-works.js` нужен для переноса из предыдущей версии.
 - `css/styles.css` содержит палитры, шрифты, сетки и оформление страниц. `assets/` содержит иллюстрации и шрифты с лицензиями.
