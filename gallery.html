@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="POST.FORMA — виртуальная выставка цифрового искусства. Откройте каталог произведений и познакомьтесь с авторами.">
+    <meta name="theme-color" content="#242725">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="POST.FORMA — виртуальная выставка">
+    <meta property="og:description" content="Коллекция цифрового искусства, от фотомонтажа до генеративной графики.">
+    <meta property="og:image" content="assets/art/shore.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Коллекция — POST.FORMA</title>
+    <link rel="icon" href="assets/favicon.png" type="image/png">
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/site.js"></script>
+    <script type="module" src="js/gallery.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container site-header__inner">
+            <a class="site-header__skip-link" href="#content">К содержанию</a>
+            <a class="wordmark" href="index.html" aria-label="POST.FORMA, главная">POST.FORMA</a>
+            <button type="button" class="button button--outline site-header__menu-toggle" aria-controls="primary-nav" aria-expanded="false">Меню</button>
+            <nav id="primary-nav" class="site-header__nav" aria-label="Основная навигация">
+                <a class="site-header__nav-link" href="index.html">Главная</a>
+                <a class="site-header__nav-link" href="gallery.html" aria-current="page">Коллекция</a>
+                <a class="site-header__nav-link" href="authors.html">Авторы</a>
+                <a class="site-header__nav-link" href="about.html">О выставке</a>
+                <a class="site-header__nav-link" href="favorites.html">Избранное</a>
+            </nav>
+            <div class="site-header__actions">
+                <button type="button" class="button button--outline site-header__theme" id="theme-toggle"
+                    aria-label="Тёмная тема" aria-pressed="false" hidden>Тема</button>
+                <a class="button button--outline site-header__upload" href="editor.html">Добавить работу</a>
+            </div>
+        </div>
+        <p id="app-status" class="container site-header__status u-sr-only" role="status"></p>
+    </header>
+
+    <main id="content" tabindex="-1">
+        <section class="container page page--collection gallery">
+            <div class="page__head collection-head">
+                <h1>Коллекция</h1>
+                <p>Виртуальная выставка цифрового искусства.</p>
+            </div>
+            <div class="gallery__controls">
+                <div class="field field--search">
+                    <label for="gallery-search">Поиск</label>
+                    <input type="search" id="gallery-search" maxlength="160" placeholder="Название или автор" value="">
+                </div>
+                <div class="field field--direction">
+                    <label for="gallery-category">Направление</label>
+                    <select id="gallery-category"><option value="all">Все направления</option><option value="photo">Фотомонтаж</option><option value="model">3D-графика</option><option value="generative">Генеративное искусство</option><option value="collage">Цифровой коллаж</option><option value="glitch">Глитч-арт</option></select>
+                </div>
+                <div class="field">
+                    <label for="gallery-sort">Сортировка</label>
+                    <select id="gallery-sort">
+                        <option value="exhibition">Порядок выставки</option>
+                        <option value="newest">Сначала новые</option>
+                        <option value="oldest">Сначала ранние</option>
+                        <option value="title">По названию</option>
+                    </select>
+                </div>
+                <div class="gallery__tools">
+                    <p id="gallery-count" class="results-count" role="status">22 работы</p>
+                    <a class="text-link" href="my-works.html">Мои работы</a>
+                </div>
+            </div>
+            <div id="gallery-results"></div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container site-footer__inner">
+            <a class="wordmark" href="index.html" aria-label="POST.FORMA, главная">POST.FORMA</a>
+            <a class="text-link" href="https://vk.com/proman2702">vk.com/proman2702</a>
+            <nav aria-label="Навигация в подвале">
+                <a href="gallery.html">Коллекция</a>
+                <a href="authors.html">Авторы</a>
+                <a href="about.html">О выставке</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="POST.FORMA — виртуальная выставка цифрового искусства. Откройте каталог произведений и познакомьтесь с авторами.">
+    <meta name="theme-color" content="#242725">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="POST.FORMA — виртуальная выставка">
+    <meta property="og:description" content="Коллекция цифрового искусства, от фотомонтажа до генеративной графики.">
+    <meta property="og:image" content="assets/art/shore.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Произведение — POST.FORMA</title>
+    <link rel="icon" href="assets/favicon.png" type="image/png">
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/site.js"></script>
+    <script type="module" src="js/artwork.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container site-header__inner">
+            <a class="site-header__skip-link" href="#content">К содержанию</a>
+            <a class="wordmark" href="index.html" aria-label="POST.FORMA, главная">POST.FORMA</a>
+            <button type="button" class="button button--outline site-header__menu-toggle" aria-controls="primary-nav" aria-expanded="false">Меню</button>
+            <nav id="primary-nav" class="site-header__nav" aria-label="Основная навигация">
+                <a class="site-header__nav-link" href="index.html">Главная</a>
+                <a class="site-header__nav-link" href="gallery.html" aria-current="page">Коллекция</a>
+                <a class="site-header__nav-link" href="authors.html">Авторы</a>
+                <a class="site-header__nav-link" href="about.html">О выставке</a>
+                <a class="site-header__nav-link" href="favorites.html">Избранное</a>
+            </nav>
+            <div class="site-header__actions">
+                <button type="button" class="button button--outline site-header__theme" id="theme-toggle"
+                    aria-label="Тёмная тема" aria-pressed="false" hidden>Тема</button>
+                <a class="button button--outline site-header__upload" href="editor.html">Добавить работу</a>
+            </div>
+        </div>
+        <p id="app-status" class="container site-header__status u-sr-only" role="status"></p>
+    </header>
+
+    <main id="content" tabindex="-1">
+        <section class="container page" id="artwork-detail" hidden>
+            <a class="back-link" id="artwork-back" href="gallery.html">К коллекции</a>
+            <div class="page__head page__head--artwork">
+                <h1 id="artwork-title"></h1>
+                <p><a class="author-link" id="artwork-author" href="authors.html"></a></p>
+            </div>
+            <div class="artwork">
+                <figure class="artwork__image" id="artwork-image"></figure>
+                <div class="detail-info">
+                    <dl class="artwork__data">
+                        <div><dt>Год</dt><dd></dd></div>
+                        <div><dt>Направление</dt><dd></dd></div>
+                    </dl>
+                    <p class="artwork__description"></p>
+                    <div class="artwork__actions" id="artwork-favorite"></div>
+                    <div class="artwork__actions artwork__actions--owned" id="artwork-owned" hidden>
+                        <a class="button button--outline" id="artwork-edit" href="editor.html">Редактировать</a>
+                        <button type="button" class="button button--outline button--danger" id="open-delete">Удалить</button>
+                    </div>
+                    <dialog class="delete-dialog" id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+                        <h2 id="delete-title">Удалить работу?</h2>
+                        <p id="delete-description"></p>
+                        <p id="delete-error" class="field__error" role="alert" hidden></p>
+                        <form method="dialog" class="form-actions">
+                            <button class="button button--outline" id="cancel-delete" autofocus>Отмена</button>
+                            <button class="button button--accent" id="confirm-delete" type="button">Удалить работу</button>
+                        </form>
+                    </dialog>
+                </div>
+            </div>
+            <section class="artwork-related" aria-labelledby="related-title" id="artwork-related" hidden>
+                <div class="section-head"><h2 id="related-title">Другие работы автора</h2></div>
+                <div id="related-results"></div>
+            </section>
+        </section>
+        <template id="missing-record">
+            <section class="container page">
+            <div class="page__head"><h1>Страница не найдена</h1><p>Проверьте ссылку или вернитесь к каталогу выставки.</p></div>
+            <a class="button button--accent" href="gallery.html">Открыть коллекцию</a>
+        </section>
+        </template>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container site-footer__inner">
+            <a class="wordmark" href="index.html" aria-label="POST.FORMA, главная">POST.FORMA</a>
+            <a class="text-link" href="https://vk.com/proman2702">vk.com/proman2702</a>
+            <nav aria-label="Навигация в подвале">
+                <a href="gallery.html">Коллекция</a>
+                <a href="authors.html">Авторы</a>
+                <a href="about.html">О выставке</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>

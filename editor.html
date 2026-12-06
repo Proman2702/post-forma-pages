@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="POST.FORMA — виртуальная выставка цифрового искусства. Откройте каталог произведений и познакомьтесь с авторами.">
+    <meta name="theme-color" content="#242725">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="POST.FORMA — виртуальная выставка">
+    <meta property="og:description" content="Коллекция цифрового искусства, от фотомонтажа до генеративной графики.">
+    <meta property="og:image" content="assets/art/shore.webp">
+    <meta name="twitter:card" content="summary_large_image">
+    <title>Добавить работу — POST.FORMA</title>
+    <link rel="icon" href="assets/favicon.png" type="image/png">
+    <link rel="stylesheet" href="css/styles.css">
+    <script type="module" src="js/site.js"></script>
+    <script type="module" src="js/editor.js"></script>
+</head>
+<body>
+    <header class="site-header">
+        <div class="container site-header__inner">
+            <a class="site-header__skip-link" href="#content">К содержанию</a>
+            <a class="wordmark" href="index.html" aria-label="POST.FORMA, главная">POST.FORMA</a>
+            <button type="button" class="button button--outline site-header__menu-toggle" aria-controls="primary-nav" aria-expanded="false">Меню</button>
+            <nav id="primary-nav" class="site-header__nav" aria-label="Основная навигация">
+                <a class="site-header__nav-link" href="index.html">Главная</a>
+                <a class="site-header__nav-link" href="gallery.html">Коллекция</a>
+                <a class="site-header__nav-link" href="authors.html">Авторы</a>
+                <a class="site-header__nav-link" href="about.html">О выставке</a>
+                <a class="site-header__nav-link" href="favorites.html">Избранное</a>
+            </nav>
+            <div class="site-header__actions">
+                <button type="button" class="button button--outline site-header__theme" id="theme-toggle"
+                    aria-label="Тёмная тема" aria-pressed="false" hidden>Тема</button>
+                <a class="button button--outline site-header__upload" href="editor.html">Добавить работу</a>
+            </div>
+        </div>
+        <p id="app-status" class="container site-header__status u-sr-only" role="status"></p>
+    </header>
+
+    <main id="content" tabindex="-1">
+        <section class="container page" id="editor-detail">
+            <a class="back-link" id="editor-back" href="my-works.html">К моим работам</a>
+            <div class="page__head">
+                <h1 id="editor-title">Добавить работу</h1>
+                <p>Работа сохранится в этом браузере. Все поля обязательны.</p>
+            </div>
+            <form id="art-editor" class="editor" novalidate="">
+                <div class="editor__media">
+                    <h2>Изображение</h2>
+                    <div class="editor__file-control">
+                        <input type="file" id="work-image" accept="image/jpeg,image/png,image/webp" hidden="">
+                        <button class="button button--outline" id="choose-image" type="button" aria-describedby="image-help image-error">
+                            Выбрать изображение
+                        </button>
+                        <span id="image-name" class="editor__image-name" role="status">Файл не выбран</span>
+                    </div>
+                    <p class="field__help" id="image-help">JPG, PNG или WebP, до 12 МБ.</p>
+                    <p class="field__error" id="image-error" role="alert" hidden=""></p>
+                    <div class="editor__preview" id="upload-preview" hidden="">
+                        <img id="image-preview" alt="Предпросмотр изображения">
+                    </div>
+                </div>
+                <div class="editor__fields">
+                    <div class="field">
+                        <label for="work-title">Название</label>
+                        <input id="work-title" name="title" type="text" maxlength="100" required="" value="" aria-describedby="title-error">
+                        <p class="field__error" id="title-error" hidden=""></p>
+                    </div>
+                    <div class="field">
+                        <label for="work-author">Имя автора</label>
+                        <input id="work-author" name="author" type="text" maxlength="80" required="" value="" aria-describedby="author-error">
+                        <p class="field__error" id="author-error" hidden=""></p>
+                    </div>
+                    <div class="editor__short-fields">
+                        <div class="field">
+                            <label for="work-category">Направление</label>
+                            <select id="work-category" name="category" required="" aria-describedby="category-error">
+                                <option value="">Выберите направление</option>
+                                <option value="photo">Фотомонтаж</option><option value="model">3D-графика</option><option value="generative">Генеративное искусство</option><option value="collage">Цифровой коллаж</option><option value="glitch">Глитч-арт</option>
+                            </select>
+                            <p class="field__error" id="category-error" hidden=""></p>
+                        </div>
+                        <div class="field">
+                            <label for="work-year">Год</label>
+                            <input id="work-year" name="year" type="number" inputmode="numeric" min="1900" step="1" required="" value="" aria-describedby="year-error">
+                            <p class="field__error" id="year-error" hidden=""></p>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label for="work-description">Описание</label>
+                        <textarea id="work-description" name="description" rows="5" maxlength="1500" required="" aria-describedby="description-help description-error"></textarea>
+                        <p class="field__help" id="description-help">До 1500 символов.</p>
+                        <p class="field__error" id="description-error" hidden=""></p>
+                    </div>
+                    <div class="form-actions">
+                        <button class="button button--accent" id="save-work" type="submit">Сохранить работу</button>
+                        <a class="button button--outline" href="my-works.html">Отмена</a>
+                    </div>
+                    <p class="field__error" id="save-error" role="alert" hidden=""></p>
+                </div>
+            </form>
+        </section>
+        <template id="missing-record">
+            <section class="container page">
+            <div class="page__head"><h1>Страница не найдена</h1><p>Проверьте ссылку или вернитесь к каталогу выставки.</p></div>
+            <a class="button button--accent" href="gallery.html">Открыть коллекцию</a>
+        </section>
+        </template>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container site-footer__inner">
+            <a class="wordmark" href="index.html" aria-label="POST.FORMA, главная">POST.FORMA</a>
+            <a class="text-link" href="https://vk.com/proman2702">vk.com/proman2702</a>
+            <nav aria-label="Навигация в подвале">
+                <a href="gallery.html">Коллекция</a>
+                <a href="authors.html">Авторы</a>
+                <a href="about.html">О выставке</a>
+            </nav>
+        </div>
+    </footer>
+</body>
+</html>
