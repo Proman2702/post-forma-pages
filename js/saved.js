@@ -11,6 +11,7 @@ if (favorites) {
     }
     showFavorites();
     document.addEventListener("favoriteschange", showFavorites);
+    // При возврате из кэша страницы заново читаем избранное из хранилища.
     window.addEventListener("pageshow", event => { if (event.persisted) showFavorites(); });
 } else {
     const mine = works.filter(work => work.local).reverse();

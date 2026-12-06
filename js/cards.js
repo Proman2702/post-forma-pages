@@ -7,6 +7,7 @@ export const works = [...demoWorks, ...(await readWorks()).map(work => ({
     ...work, local: true, authorId: `local-${searchKey(work.authorName)}`,
 }))];
 
+// Для поиска приводим буквы к нижнему регистру и считаем «е» и «ё» одинаковыми.
 export function searchKey(value) {
     return value.normalize("NFC").toLocaleLowerCase("ru").replaceAll("ё", "е");
 }

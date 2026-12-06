@@ -63,6 +63,7 @@ window.addEventListener("pageshow", event => {
         refreshFavorites();
     }
 });
+// Обработчик на контейнере ловит клики и по кнопкам в заново отрисованных карточках.
 document.getElementById("content").addEventListener("click", event => {
     const button = event.target.closest("[data-favorite]");
     if (!button) return;

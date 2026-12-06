@@ -1,6 +1,7 @@
 import { demoWorks, featuredIds, curatorChoiceId } from "./catalog.js";
 import { allAuthors, artworkGrid, authorsCount, works, worksCount } from "./cards.js";
 
+// Статическое содержимое главной обновляется, когда есть работы из браузера.
 const local = works.filter(work => work.local);
 if (local.length) {
     document.getElementById("home-count").innerHTML = `${worksCount(works.length)} <span aria-hidden="true">/</span> ${authorsCount(allAuthors().length)}`;

@@ -1,6 +1,7 @@
 import { allAuthors, artworkGrid, authorRow, authorsCount, showMissing, works, worksCount } from "./cards.js";
 
 const authors = allAuthors().sort((a, b) => a.name.localeCompare(b.name, "ru", { sensitivity: "base" }));
+// Модуль обслуживает и список авторов, и страницу автора с параметром id.
 const list = document.querySelector(".author-list");
 if (list) {
     document.querySelector(".results-count").textContent = authorsCount(authors.length);

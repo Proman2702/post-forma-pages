@@ -30,6 +30,7 @@ function showArtwork() {
     document.getElementById("artwork-detail").hidden = false;
 }
 
+// Удаление убирает запись из локального каталога и её идентификатор из избранного.
 function connectDelete() {
     const back = document.getElementById("artwork-back");
     back.href = "my-works.html";

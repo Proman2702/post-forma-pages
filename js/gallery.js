@@ -41,6 +41,7 @@ function showResults() {
         </div>`;
 }
 
+// Адрес хранит выбранные фильтры, поэтому ссылку можно открыть с теми же настройками.
 function updateFilters() {
     const params = new URLSearchParams();
     if (search.value) params.set("q", search.value);

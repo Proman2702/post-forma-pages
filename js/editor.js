@@ -99,6 +99,7 @@ function connectEditor() {
         try {
             let picture;
             try {
+                // При редактировании без замены файла сохраняются прежнее изображение и его размеры.
                 picture = file ? await prepareImage(file) : { image: work.image, width: work.width, height: work.height };
             } catch {
                 showError(choose, "image", "Изображение не открылось. Выберите другой файл.");

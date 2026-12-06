@@ -15,6 +15,7 @@ export async function prepareImage(file) {
         canvas.getContext("2d").drawImage(photo, 0, 0, width, height);
         return { image: canvas.toDataURL("image/webp", 0.8), width, height };
     } finally {
+        // Временная ссылка нужна только для чтения исходного файла.
         URL.revokeObjectURL(url);
     }
 }

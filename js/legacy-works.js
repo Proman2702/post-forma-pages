@@ -4,6 +4,7 @@ import { prepareImage } from "./image.js";
 function readOldWorks() {
     return new Promise((resolve, reject) => {
         const request = indexedDB.open("post-forma");
+        // Отменяем создание старой базы, если в этом браузере её ещё нет.
         request.onupgradeneeded = () => {
             request.transaction.abort();
         };
